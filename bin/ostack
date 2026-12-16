@@ -1,0 +1,170 @@
+#!/usr/bin/env node
+// ostack CLI. On PATH automatically inside Claude Code while the plugin is enabled.
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { loadConfig, projectDir, ensureDir, ostackHome } from '../lib/config.mjs';
+import { setStage, clearStage, checkChange } from '../lib/change.mjs';
+import { writeLearning, listLearnings } from '../lib/learn.mjs';
+import { health } from '../lib/health.mjs';
+import { contextBill } from '../lib/inventory.mjs';
+import { writeManifest, verifyManifest, OSTACK_ROOT } from '../lib/protect.mjs';
+import { loadSession, saveSession } from '../lib/session.mjs';
+
+const [cmd, ...argv] = process.argv.slice(2);
+
+function flags(args) {
+  const out = { _: [] };
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (a.startsWith('--')) {
+      const [k, v] = a.slice(2).split('=');
+      out[k] = v ?? (args[i + 1] && !args[i + 1].startsWith('--') ? args[++i] : true);
+    } else out._.push(a);
+  }
+  return out;
+}
+
+const stdin = () => {
+  try {
+    return readFileSync(0, 'utf8');
+  } catch {
+    return '';
+  }
+};
+
+const HELP = `ostack — personal engineering system
+
+pipeline   stage <id> <stage> | stage --clear      mark the active pipeline stage (Stop contract)
+           check-change <id>                         validate .ostack/changes/<id>/ structure
+           run autopilot "<idea>" [--harness claude|codex|cursor] [--dry-run]
+memory     state [--path|--show|--write < file]      project STATE.md (private)
+           learn --title "<t>" [--tags a,b] [--file f | < body]
+           learnings                                  list private learnings for this project
+evolve     evolve [--once|--brief|--status|--calibrate|--ambient|--dry-run]
+                                                      eval-gated self-improvement (accuracy first, then cost)
+           log                                        what ostack changed about itself
+design     brand new|use|list|check|css|path <slug>    brand kits (DTCG tokens, voice)
+audit      check                                      shape checker for skills/agents/principles/hooks
+           health [--json]                            deterministic setup audit
+           bill [--write]                             always-on context cost
+           verify-integrity | seal                    protected-file manifest (seal = human only)
+setup      install [--timer] [--statusline] [--uninstall]   register plugin, idle timer, statusline
+           export --harness codex|cursor [--out dir]  generate skills + AGENTS.md / .cursor rules
+           statusline                                 statusline command (reads Claude's JSON)
+`;
+
+async function main() {
+  const f = flags(argv);
+  switch (cmd) {
+    case 'stage': {
+      if (f.clear) return clearStage(), console.log('stage cleared');
+      const [id, stage] = f._;
+      if (!id || !stage) throw new Error('usage: ostack stage <id> <stage>');
+      const run = setStage(id, stage, process.cwd(), f.session);
+      console.log(`stage ${stage} for ${id}; must produce: ${run.requires.join(', ') || '(nothing)'}`);
+      return;
+    }
+    case 'check-change': {
+      const problems = checkChange(f._[0]);
+      if (problems.length) {
+        console.log(problems.map((p) => `✘ ${p}`).join('\n'));
+        process.exitCode = 1;
+      } else console.log(`✔ change ${f._[0]} is well-formed`);
+      return;
+    }
+    case 'state': {
+      const p = join(ensureDir(projectDir()), 'STATE.md');
+      if (f.path) return console.log(p);
+      if (f.write) {
+        writeFileSync(p, stdin());
+        return console.log(`wrote ${p}`);
+      }
+      return console.log(existsSync(p) ? readFileSync(p, 'utf8') : '(no STATE.md yet)');
+    }
+    case 'learn': {
+      const body = f.file ? readFileSync(f.file, 'utf8') : stdin();
+      const r = writeLearning({ title: f.title, tags: f.tags ? String(f.tags).split(',') : [], body });
+      return console.log(`${r.updated ? 'updated' : 'saved'} ${r.file}`);
+    }
+    case 'learnings':
+      return console.log(listLearnings().map((l) => `- ${l.title} [${l.status ?? 'active'}] ${l.file}`).join('\n') || '(none)');
+    case 'health': {
+      const h = health();
+      if (f.json) return console.log(JSON.stringify(h, null, 2));
+      console.log(`always-on context ≈ ${h.bill.total} tokens (+${h.bill.perSubagent} per subagent); sessions analysed: ${h.sessions}`);
+      if (!h.findings.length) return console.log('✔ no findings');
+      for (const x of h.findings) console.log(`[${x.severity}] ${x.area}: ${x.message}\n        → ${x.action}`);
+      return;
+    }
+    case 'bill': {
+      const b = contextBill();
+      const lines = ['| component | ≈tokens | kind |', '|---|---:|---|', ...b.rows.map((r) => `| ${r.component} | ${r.tokens} | ${r.kind} |`), `| **total always-on** | **${b.total}** | |`, `| per subagent (SubagentStart) | ${b.perSubagent} | |`];
+      if (f.write) writeFileSync(join(OSTACK_ROOT, 'CONTEXT_BILL.md'), `# ostack context bill\n\nGenerated by \`ostack bill --write\`. ≈ chars/4.\n\n${lines.join('\n')}\n`);
+      return console.log(lines.join('\n'));
+    }
+    case 'verify-integrity': {
+      const problems = verifyManifest(loadConfig());
+      if (problems.length) {
+        console.log(problems.join('\n'));
+        process.exitCode = 1;
+      } else console.log('✔ protected files intact');
+      return;
+    }
+    case 'seal': {
+      if (process.env.OSTACK_ALLOW_PROTECTED !== '1') throw new Error('seal is a human action: re-run with OSTACK_ALLOW_PROTECTED=1 after reviewing the protected-file changes');
+      return console.log(`sealed ${writeManifest(loadConfig())} protected file(s)`);
+    }
+    case 'statusline': {
+      // Claude Code statusline: JSON on stdin. Store exact context % for the context meter.
+      let s = {};
+      try {
+        s = JSON.parse(stdin() || '{}');
+      } catch {}
+      const pct = s.context_window?.used_percentage;
+      if (s.session_id && typeof pct === 'number') {
+        const st = loadSession(s.session_id);
+        st.ctxPct = pct;
+        st.ctxAt = Date.now();
+        saveSession(s.session_id, st);
+      }
+      const model = s.model?.display_name ?? s.model?.id ?? '';
+      return console.log(`${model}${typeof pct === 'number' ? ` · ctx ${Math.round(pct)}%` : ''} · ostack`);
+    }
+    case 'log': {
+      const f2 = join(OSTACK_ROOT, 'EVOLUTION.md');
+      return console.log(existsSync(f2) ? readFileSync(f2, 'utf8') : '(ostack has not changed itself yet)');
+    }
+    case 'run':
+      return (await import('../lib/runner.mjs')).cli(f);
+    case 'evolve':
+      return (await import('../lib/evolve.mjs')).cli(f);
+    case 'brand':
+      return (await import('../lib/brand.mjs')).cli(f);
+    case 'export': {
+      const r = (await import('../lib/export.mjs')).exportTo(f.harness, { out: f.out });
+      return console.log(`exported ${r.skills} skills + instructions to ${r.base}`);
+    }
+    case 'check': {
+      const { errors, warnings } = (await import('../lib/shape.mjs')).checkShape();
+      for (const w of warnings) console.log(`⚠ ${w}`);
+      for (const e of errors) console.log(`✘ ${e}`);
+      if (errors.length) process.exitCode = 1;
+      else console.log(`✔ shape ok (${warnings.length} warning(s))`);
+      return;
+    }
+    case 'install':
+      return (await import('../lib/install.mjs')).cli(f);
+    case undefined:
+    case 'help':
+    case '--help':
+    case '-h':
+      return console.log(HELP);
+    default:
+      throw new Error(`unknown command "${cmd}"\n\n${HELP}`);
+  }
+}
+
+main().catch((e) => {
+  console.error(`ostack: ${e.message}`);
+  process.exitCode = 1;
+});

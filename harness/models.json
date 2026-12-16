@@ -1,0 +1,14 @@
+{
+  "$comment": "Model tiers by role; skills and agents name tiers, never model ids. Per-harness ids live here only.",
+  "tiers": {
+    "scout":    { "claude": "haiku",  "codex": "gpt-5-mini", "cursor": "auto" },
+    "worker":   { "claude": "sonnet", "codex": "gpt-5",      "cursor": "auto" },
+    "strongest":{ "claude": "opus",   "codex": "gpt-5",      "cursor": "auto" },
+    "judge":    { "claude": "sonnet", "codex": "gpt-5",      "cursor": "auto" }
+  },
+  "stages": {
+    "intake": "strongest", "plan": "strongest", "build": "worker", "review": "strongest",
+    "qa": "worker", "ship": "worker", "compound": "worker",
+    "evolve-generator": "strongest", "evolve-judge": "judge"
+  }
+}

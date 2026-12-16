@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ostack</title>
+<meta name="claude:search" content="Landing page for ostack, a personal engineering setup for Claude Code that runs a spec-to-pull-request pipeline and improves itself with eval-gated changes. It shows an illustrated pipeline with a self-improvement loop, a real run broken down by stage, the accuracy-first gate, safety guards, a comparison with other Claude Code setups, and install steps. Styled like a newspaper graphics page on a pale pink ground.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f4e9e4);--mut:light-dark(#5b5450,#b9aca5);--teal:light-dark(#0d7680,#4fb3bc);--cl:light-dark(#990f3d,#ff6f96);--card:light-dark(#fff4f0,#271d19);--line:light-dark(#e8c3b8,#3d2f29);--deep:light-dark(#1a1817,#0f0b09)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0 0 .5em}
+h1{font-size:clamp(36px,5.2vw,56px);letter-spacing:-.02em}
+h2{font-size:clamp(28px,3.6vw,42px);letter-spacing:-.01em}
+h3{font-size:19px;line-height:1.2}
+p{margin:0 0 1em;max-width:68ch}
+a{color:var(--teal)}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px}
+pre,.scroll{overflow-x:auto}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:20px;align-items:center;padding:12px max(5vw,16px);flex-wrap:wrap}
+nav b{font-size:20px;font-weight:800;margin-right:auto}
+nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:10px 0}
+nav a:hover,nav a:focus-visible{color:var(--teal)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center}
+.lede{font-size:clamp(18px,1.6vw,21px);color:var(--mut)}
+.cmd{display:flex;gap:8px;align-items:stretch;background:var(--deep);color:#f4e9e4;border-radius:10px;padding:6px 6px 6px 16px;margin:20px 0 12px;max-width:640px}
+.cmd code{flex:1;align-self:center;overflow-x:auto;white-space:nowrap;padding:10px 0;color:#f4e9e4}
+button{font:600 15px "Libre Franklin",sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:0;background:var(--teal);color:#fff;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--cl);outline-offset:2px}
+.note{font-size:14px;color:var(--mut)}
+svg text{font-family:"Libre Franklin",sans-serif}
+.ill{width:100%;height:auto;display:block}
+.dark{background:var(--deep);color:#f4e9e4}
+.dark .mut,.dark .note{color:#b9aca5}
+.dark a{color:#4fb3bc}
+.run{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(24px,4vw,64px)}
+.big{display:flex;gap:clamp(20px,4vw,48px);flex-wrap:wrap;margin:8px 0 24px}
+.big div{font-size:15px;color:#b9aca5}
+.big strong{display:block;font-size:clamp(34px,4.4vw,52px);line-height:1;color:#fff;font-weight:800}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:6.5em minmax(0,1fr) 4.8em;gap:12px;align-items:center;font-size:15px}
+.bar i{display:block;height:26px;border-radius:4px;background:#4fb3bc}
+.bar.hl i{background:#ff6f96}
+.bar span:last-child{text-align:right;color:#b9aca5;font-variant-numeric:tabular-nums}
+.find{border-left:0;background:#271d19;border-radius:10px;padding:16px 18px;margin-top:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px}
+.card p{margin:0;color:var(--mut)}
+.card h3 em{font-style:normal;color:var(--cl)}
+.gate{display:grid;gap:12px;margin-top:8px}
+.rule{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+.rule b{font-weight:800}
+.keep{color:var(--teal)}.drop{color:var(--cl)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:10px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:10px;align-items:start}
+.steps li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:2em;height:2em;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:800}
+td.os,th.os{background:color-mix(in srgb,var(--teal) 12%,transparent);font-weight:600}
+.guard{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.guard span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px}
+.guard span.d{border-color:var(--cl);color:var(--cl)}
+pre{background:var(--deep);color:#f4e9e4;border-radius:10px;padding:16px;margin:0}
+.copyrow{display:flex;justify-content:flex-end;margin-bottom:8px}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+@media(max-width:860px){.hero .wrap,.run,.two{grid-template-columns:minmax(0,1fr)}.rule{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:800}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.flow{stroke-dasharray:6 8;animation:f 1.6s linear infinite}@keyframes f{to{stroke-dashoffset:-28}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav><div class="wrap"><b>ostack</b><a href="#run">A real run</a><a href="#why">Why</a><a href="#gate">Self-improvement</a><a href="#compare">Compare</a><a href="#start">Install</a></div></nav>
+
+<header class="band hero"><div class="wrap">
+  <div>
+    <h1>Claude Code that gets it right the first time — and proves every change to itself.</h1>
+    <p class="lede">ostack is a personal engineering setup: it asks before big work, writes the spec it builds against, tests first, has an independent reviewer reproduce every bug, and stops at a pull request. Then it learns from your sessions and keeps a self-change only when evals show it is more accurate — or equally accurate and cheaper.</p>
+    <div class="cmd"><code id="c1">ostack run autopilot "add a slugify(text) function"</code><button type="button" data-copy="c1">Copy</button></div>
+    <p class="note">Plugin for Claude Code · exports for Codex and Cursor (experimental) · private by default</p>
+  </div>
+  <svg class="ill" viewBox="0 0 640 470" role="img" aria-label="Illustration: a request travels along a track of pipeline stations — intake, plan, build, review, QA — to a pull request. Below, a self-improvement loop passes through an eval gate that keeps or discards each change.">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d7680" stop-opacity=".16"/><stop offset="1" stop-color="#0d7680" stop-opacity="0"/></linearGradient>
+      <linearGradient id="gate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b31549"/><stop offset="1" stop-color="#7a0b30"/></linearGradient>
+    </defs>
+    <rect x="0" y="0" width="640" height="470" rx="18" fill="url(#sky)"/>
+    <path d="M40 150 C 140 110, 220 110, 320 150 S 500 190, 600 150" fill="none" stroke="#1a1817" stroke-opacity=".18" stroke-width="22" stroke-linecap="round"/>
+    <path class="flow" d="M40 150 C 140 110, 220 110, 320 150 S 500 190, 600 150" fill="none" stroke="#0d7680" stroke-width="4" stroke-linecap="round"/>
+    <g id="st"></g>
+    <g transform="translate(560 96)">
+      <ellipse cx="34" cy="98" rx="36" ry="7" fill="#1a1817" opacity=".15"/>
+      <rect x="0" y="18" width="68" height="78" rx="8" fill="#fff"/>
+      <rect x="0" y="18" width="68" height="16" rx="8" fill="#0d7680"/>
+      <rect x="10" y="44" width="40" height="5" rx="2.5" fill="#1a1817" opacity=".55"/>
+      <rect x="10" y="56" width="48" height="5" rx="2.5" fill="#1a1817" opacity=".3"/>
+      <rect x="10" y="68" width="30" height="5" rx="2.5" fill="#1a1817" opacity=".3"/>
+      <circle cx="54" cy="84" r="9" fill="#0d7680"/><path d="M49 84l4 4 7-8" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <text x="34" y="122" text-anchor="middle" font-size="15" font-weight="800" fill="#1a1817">open PR</text>
+      <text x="34" y="139" text-anchor="middle" font-size="12" fill="#5b5450">never merged</text>
+    </g>
+    <path d="M600 210 C 610 330, 520 400, 400 400 L 240 400 C 120 400, 40 330, 50 230" fill="none" stroke="#990f3d" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
+    <path d="M44 244 l6 -16 l8 15" fill="none" stroke="#990f3d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(270 352)">
+      <ellipse cx="50" cy="96" rx="64" ry="8" fill="#1a1817" opacity=".15"/>
+      <rect x="0" y="0" width="16" height="92" rx="4" fill="url(#gate)"/>
+      <rect x="84" y="0" width="16" height="92" rx="4" fill="url(#gate)"/>
+      <rect x="-6" y="-8" width="112" height="22" rx="6" fill="#1a1817"/>
+      <text x="50" y="8" text-anchor="middle" font-size="12" font-weight="800" fill="#ffe3dc">EVAL GATE</text>
+      <rect x="22" y="30" width="56" height="26" rx="6" fill="#fff"/>
+      <text x="50" y="48" text-anchor="middle" font-size="12" font-weight="800" fill="#0d7680">keep</text>
+      <rect x="22" y="62" width="56" height="22" rx="6" fill="#fff" opacity=".75"/>
+      <text x="50" y="77" text-anchor="middle" font-size="11" font-weight="600" fill="#990f3d">discard</text>
+    </g>
+    <text x="130" y="300" font-size="14" font-weight="800" fill="#990f3d">signals from every session</text>
+    <text x="130" y="318" font-size="12" fill="#5b5450">corrections · false "done" · unused skills</text>
+    <text x="420" y="300" font-size="14" font-weight="800" fill="#990f3d">one change at a time</text>
+    <text x="420" y="318" font-size="12" fill="#5b5450">accuracy first, then cost</text>
+    <g transform="translate(18 104)"><circle cx="22" cy="22" r="22" fill="#1a1817"/><text x="22" y="27" text-anchor="middle" font-size="13" font-weight="800" fill="#ffe3dc">idea</text></g>
+  </svg>
+</div></header>
+
+<section id="run" class="band dark"><div class="wrap run">
+  <div>
+    <h2>A real, unattended run: one sentence to a reviewed branch.</h2>
+    <div class="big"><div><strong>7½ min</strong>end to end</div><div><strong>$2.45</strong>total model cost</div><div><strong>0</strong>questions asked</div></div>
+    <p class="mut">Each stage ran as a fresh headless session; files on disk were the only handoff. 24 judgement calls were logged as Rulings instead of interruptions. With no git remote, ship stopped and said so — no merge, no improvising.</p>
+    <p class="mut">Every artifact from the run — spec, plan, critic notes, ledger, review receipt — ships in the repo: <a href="https://github.com/kwangseng/ostack/tree/main/docs/case-studies/slugify">docs/case-studies/slugify</a>.</p>
+  </div>
+  <div>
+    <div class="bars" id="bars"></div>
+    <div class="find"><b style="color:#ff6f96">What the reviewer caught.</b> Four Unicode whitespace characters (U+0085, U+1680, U+2028, U+2029) glued words together: <code>slugify("Hello World")</code> returned <code>helloworld</code>. A fresh-context reviewer reproduced it, fixed it test-first, re-reviewed, then swept every Unicode code point with zero bad outputs.</div>
+    <p class="note" style="margin-top:12px">Bar length = stage duration. Figures from the run log, 11 Dec 2026.</p>
+  </div>
+</div></section>
+
+<section id="why" class="band"><div class="wrap">
+  <h2>Why it works better</h2>
+  <div class="grid" id="why-grid"></div>
+</div></section>
+
+<section id="gate" class="band" style="background:var(--card)"><div class="wrap two">
+  <div>
+    <h2>It improves itself — and has to prove it.</h2>
+    <p>Every session leaves facts, never transcript copies. When you are idle, ostack proposes one evidence-backed change to its own skills, agents or model choices, runs paired evals against the current version plus a sealed holdout, and asks an independent judge. The rule that decides lives in a protected file the loop cannot edit.</p>
+    <ol class="steps"><li>Brief from signals, usage and past hypotheses</li><li>Generator edits a throwaway worktree — one idea, ≤3 files</li><li>Scope and protected-file checks</li><li>Paired evals + holdout, compared by the gate</li><li>Independent judge, rejects by default</li><li>Merge and tell you next session — or discard</li></ol>
+    <p class="note" style="margin-top:14px">Modes rotate accuracy-first: fix → discover → describe → prune → trim → downgrade. Runs stop at convergence.</p>
+  </div>
+  <div>
+    <h3>The gate, in order</h3>
+    <div class="gate" id="gate-rules"></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>Maximum autonomy, guardrails that don't depend on the model.</h2>
+    <p>One hook parses every shell command — pipes, <code>$(…)</code>, <code>bash -c</code>, <code>sudo</code> — before rules run. Autopilot works on a branch, turns every "ask" into "deny", and never merges. The guards are SHA-sealed, so self-improvement can't loosen them.</p>
+    <div class="guard" id="guards"></div>
+    <p class="note" style="margin-top:10px">Red = always denied. Others ask interactively, deny in autopilot.</p>
+  </div>
+  <div>
+    <h2>Beyond code.</h2>
+    <p>Multiple brand kits — DTCG tokens, voice, logos — with automatic WCAG contrast checks. A <b>ui</b> skill that renders at phone and desktop widths and avoids generic AI looks, an independent <b>design-critic</b>, and <b>copy</b> and <b>launch</b> skills that write from your brand voice and never invent social proof.</p>
+    <pre><code>ostack brand new kopi-lane
+ostack brand check kopi-lane   # refs resolve, text ≥ 4.5:1
+ostack brand use kopi-lane     # injected every session</code></pre>
+  </div>
+</div></section>
+
+<section id="compare" class="band" style="background:var(--card)"><div class="wrap">
+  <h2>Compared with popular setups</h2>
+  <p class="mut">Each of these has a real insight that ostack borrows (credited in SOURCES.md). What ostack adds is measurement.</p>
+  <div class="scroll"><table class="stack" id="cmp"><thead><tr><th></th><th>superpowers</th><th>gstack</th><th>everything-claude-code</th><th>compound-eng.</th><th class="os">ostack</th></tr></thead><tbody></tbody></table></div>
+  <p class="note" style="margin-top:10px">Always-on context figures are our research estimates; ostack's comes from <code>ostack bill</code>. superpowers is leaner today — ostack's trim mode may close the gap only where evals show no accuracy loss.</p>
+</div></section>
+
+<section id="start" class="band"><div class="wrap two">
+  <div>
+    <h2>Install in a minute</h2>
+    <div class="copyrow"><button type="button" data-copy="c2">Copy</button></div>
+    <pre><code id="c2">git clone https://github.com/kwangseng/ostack.git ~/ostack
+cd ~/ostack &amp;&amp; node bin/ostack install --statusline --timer</code></pre>
+    <p class="note" style="margin-top:10px">Needs Node ≥ 20 and the Claude Code CLI. Then just work — ostack is ambient.</p>
+  </div>
+  <div>
+    <h2>Honest limits</h2>
+    <p>Verified: 41 tests, live hook checks, a full live autopilot run, 11 eval cases plus a holdout. Not yet: real self-improvement cycles (the loop is tested end to end with a fake model), usage-based pruning (starts after 20 sessions), and the Codex/Cursor adapters on those tools.</p>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap"><span>ostack — personal engineering setup for Claude Code · <a href="https://github.com/kwangseng/ostack">github.com/kwangseng/ostack</a></span><span>Docs: how it works · self-improvement · safety · design &amp; marketing · comparison</span></div></footer>
+
+<script>
+{
+  const $ = (s) => document.querySelector(s);
+  const stages = [['intake', 52, .32], ['plan', 134, .68], ['build', 111, .51], ['review', 112, .62, 1], ['qa', 8, .09], ['ship', 19, .11], ['compound', 13, .11]];
+  const max = 134;
+  $('#bars').innerHTML = stages.map(([n, s, c, hl]) => `<div class="bar${hl ? ' hl' : ''}"><span>${n}</span><i style="width:${Math.max(3, s / max * 100)}%"></i><span>${s}s · $${c.toFixed(2)}</span></div>`).join('');
+
+  const st = [['intake', 92, 136], ['plan', 196, 120], ['build', 300, 146], ['review', 404, 170], ['QA', 500, 168]];
+  $('#st').innerHTML = st.map(([n, x, y]) => `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="30" rx="26" ry="5" fill="#1a1817" opacity=".14"/><rect x="-22" y="-26" width="44" height="52" rx="10" fill="#fff"/><rect x="-22" y="-26" width="44" height="14" rx="7" fill="${n === 'review' ? '#990f3d' : '#0d7680'}"/><circle cx="0" cy="6" r="6" fill="${n === 'review' ? '#990f3d' : '#0d7680'}" opacity=".85"/><text x="0" y="52" text-anchor="middle" font-size="14" font-weight="800" fill="#1a1817">${n}</text></g>`).join('');
+
+  const why = [
+    ['Accuracy first, cost second', 'Right the first time beats cheap. A change that saves tokens but loses accuracy is always discarded — enforced in code the loop cannot edit.'],
+    ['It deletes as eagerly as it adds', 'Prune, trim and downgrade modes go through the same gate. On a tie, the smaller ostack wins. Always-on context ≈ 1.6k tokens.'],
+    ['Separation of powers', 'Authors never review their own work. Reviewers never see the author’s reasoning and must reproduce each finding. The generator of a self-change never judges it.'],
+    ['Asks once, then works', 'Feature-sized requests get one question — full autopilot, lighter build, or just a plan. After that, judgement calls become logged Rulings, listed in the PR.'],
+    ['Ambient, nothing to memorise', 'Bugs route to root-cause debugging. Context fills? It checkpoints. Compaction? It resumes from a mechanical handoff, not a lossy summary.'],
+    ['Private and yours', 'Learnings, state, signals and brand kits live in ~/.ostack, never in your repos. No telemetry. Transcripts are read in place, never copied.'],
+  ];
+  $('#why-grid').innerHTML = why.map(([h, p]) => `<div class="card"><h3>${h}</h3><p>${p}</p></div>`).join('');
+
+  const rules = [['Measurably more accurate', 'keep', 'even if it costs more'], ['Measurably less accurate, or >2 points worse', 'drop', 'however much cheaper'], ['Same accuracy, ≥10% cheaper beyond noise', 'keep', 'cost win'], ['No real difference', 'keep', 'the smaller version']];
+  $('#gate-rules').innerHTML = rules.map(([c, k, n]) => `<div class="rule"><span>${c}</span><span><b class="${k}">${k === 'keep' ? 'Keep' : 'Discard'}</b> — ${n}</span></div>`).join('');
+
+  const guards = [['rm -rf / or ~', 1], ['force-push to main', 1], ['--no-verify', 1], ['reading .env, keys, ~/.ssh', 1], ['editing ostack’s guards', 1], ['reset --hard', 0], ['other recursive deletes', 0], ['gh pr merge', 0], ['terraform destroy', 0], ['editing lint / CI configs', 0], ['destructive SQL', 0]];
+  $('#guards').innerHTML = guards.map(([g, d]) => `<span class="${d ? 'd' : ''}">${g}</span>`).join('');
+
+  const rows = [
+    ['Core idea', 'Methodology as skills', 'Virtual team of roles', 'A specialist for everything', 'Each task eases the next', 'Accuracy first, measured, self-improving'],
+    ['Always-on context', '~0.7k', '~2.2k', '~40k+ full', '~6–9k', '~1.6k'],
+    ['Review', 'Two-stage', 'Checklist + confidence', 'Evidence gate', 'Many parallel reviewers', 'Fresh context, must reproduce, tree-bound receipt'],
+    ['Learns from your sessions', '—', '—', 'Instincts', 'Solutions docs', 'Signals → eval-gated self-changes'],
+    ['Proves a change helps', '—', 'Manual eval cuts', 'Approval gate', '—', 'Paired evals + holdout + judge'],
+    ['Optimises cost', '—', '—', '—', '—', 'Only when accuracy holds'],
+  ];
+  $('#cmp tbody').innerHTML = rows.map((r) => `<tr><th>${r[0]}</th>${r.slice(1).map((c, i) => `<td class="${i === 4 ? 'os' : ''}">${c}</td>`).join('')}</tr>`).join('');
+
+  for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent); b.textContent = 'Copied'; }
+    catch { b.textContent = 'Select and copy'; }
+    setTimeout(() => (b.textContent = 'Copy'), 1600);
+  });
+}
+</script>
+</body>
+</html>

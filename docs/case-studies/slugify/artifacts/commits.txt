@@ -1,0 +1,4 @@
+fa686da T1: Add slugify tests (red)
+950abee T2: Implement slugify (green)
+0becce6 T1 fix: use real NBSP in ADVERSARIAL charset input
+d0ecee6 Review fix: treat Unicode whitespace as word separator in slugify

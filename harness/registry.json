@@ -1,0 +1,26 @@
+{
+  "$comment": "How ostack launches a headless session per harness. {prompt}, {root}, {model}, {permissionMode} are substituted. Capabilities drive fallbacks: a missing capability never silently weakens a gate.",
+  "claude": {
+    "command": ["claude", "-p", "--plugin-dir", "{root}", "--permission-mode", "{permissionMode}", "--model", "{model}", "--output-format", "json", "{prompt}"],
+    "output": "claude-json",
+    "instructionsFile": "CLAUDE.md",
+    "skillsDir": "~/.claude/skills",
+    "capabilities": { "hooks": true, "subagents": true, "skills": true, "questionTool": true, "pluginDir": true }
+  },
+  "codex": {
+    "command": ["codex", "exec", "--full-auto", "--model", "{model}", "{prompt}"],
+    "output": "text",
+    "instructionsFile": "AGENTS.md",
+    "skillsDir": "~/.codex/skills",
+    "capabilities": { "hooks": "partial", "subagents": "partial", "skills": true, "questionTool": false, "pluginDir": false },
+    "status": "experimental — generated adapter, not yet verified on this machine"
+  },
+  "cursor": {
+    "command": ["cursor-agent", "-p", "--force", "--model", "{model}", "{prompt}"],
+    "output": "text",
+    "instructionsFile": "AGENTS.md",
+    "skillsDir": ".cursor/skills",
+    "capabilities": { "hooks": "partial", "subagents": false, "skills": true, "questionTool": false, "pluginDir": false },
+    "status": "experimental — generated adapter, not yet verified on this machine"
+  }
+}

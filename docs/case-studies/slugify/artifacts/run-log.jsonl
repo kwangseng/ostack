@@ -1,0 +1,7 @@
+{"ts":"2026-12-11T03:45:18.547Z","stage":"intake","attempt":1,"ok":true,"status":0,"costUsd":0.3242242,"durationMs":51583,"missing":[]}
+{"ts":"2026-12-11T03:47:32.399Z","stage":"plan","attempt":1,"ok":true,"status":0,"costUsd":0.6844674000000001,"durationMs":133841,"missing":[]}
+{"ts":"2026-12-11T03:49:23.849Z","stage":"build","attempt":1,"ok":true,"status":0,"costUsd":0.5088733,"durationMs":111444,"missing":[]}
+{"ts":"2026-12-11T03:51:16.054Z","stage":"review","attempt":1,"ok":true,"status":0,"costUsd":0.6192470000000001,"durationMs":112197,"missing":[]}
+{"ts":"2026-12-11T03:51:23.986Z","stage":"qa","attempt":1,"ok":true,"status":0,"costUsd":0.089431,"durationMs":7925,"missing":[]}
+{"ts":"2026-12-11T03:51:42.714Z","stage":"ship","attempt":1,"ok":true,"status":0,"costUsd":0.114507,"durationMs":18720,"missing":[]}
+{"ts":"2026-12-11T03:51:55.822Z","stage":"compound","attempt":1,"ok":true,"status":0,"costUsd":0.11014400000000002,"durationMs":13100,"missing":[]}

@@ -1,0 +1,25 @@
+{
+  "name": "ostack",
+  "version": "0.1.0",
+  "description": "Personal engineering setup for Claude Code: safety and context hooks, a spec-to-PR autopilot pipeline, and an eval-gated self-improvement loop (accuracy first, then cost).",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": "Ong Kwang Seng",
+  "bin": {
+    "ostack": "bin/ostack"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check": "node bin/ostack check",
+    "bill": "node bin/ostack bill"
+  },
+  "homepage": "https://github.com/kwangseng/ostack",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kwangseng/ostack.git"
+  }
+}
